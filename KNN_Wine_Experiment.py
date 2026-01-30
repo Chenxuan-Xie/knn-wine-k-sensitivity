@@ -50,10 +50,14 @@ X_train, X_test, y_train, y_test = train_test_split(
 print(f"\n===== 数据集拆分 =====")
 print(f"训练集样本数：{X_train.shape[0]}, 测试集样本数：{X_test.shape[0]}")
 
-# 5. 特征归一化
+# 5. 保存原始特征
+X_train_raw = X_train.copy()
+X_test_raw = X_test.copy()
+
+# 6. 特征归一化
 scaler = MinMaxScaler()
-X_train = scaler.fit_transform(X_train)
-X_test = scaler.transform(X_test)
+X_train = scaler.fit_transform(X_train_raw)
+X_test = scaler.transform(X_test_raw)
 
 # ===================== 模块3：实验1：k值敏感性分析（欧氏距离） =====================
 print("\n===== 实验1：k值敏感性分析（欧氏距离） =====")
@@ -156,8 +160,8 @@ print("\n图2（distance_compare.pdf）已保存！")
 print("\n===== 实验3：归一化影响分析 =====")
 # 1. 对数据进行Min-Max归一化（缩放到0-1）
 scaler = MinMaxScaler()
-X_train_norm = scaler.fit_transform(X_train)
-X_test_norm = scaler.transform(X_test)
+X_train_norm = scaler.fit_transform(X_train_raw)
+X_test_norm = scaler.transform(X_test_raw)
 
 # 2. 测试关键k值（1,5,15）在归一化前后的准确率
 norm_ks = [1, 5, 15]
@@ -165,8 +169,8 @@ norm_results = {}
 for k in norm_ks:
     # 未归一化
     knn_original = KNeighborsClassifier(n_neighbors=k, metric='euclidean')
-    knn_original.fit(X_train, y_train)
-    acc_original = accuracy_score(y_test, knn_original.predict(X_test))
+    knn_original.fit(X_train_raw, y_train)
+    acc_original = accuracy_score(y_test, knn_original.predict(X_test_raw))
     # 归一化
     knn_norm = KNeighborsClassifier(n_neighbors=k, metric='euclidean')
     knn_norm.fit(X_train_norm, y_train)
@@ -179,10 +183,10 @@ for k in norm_ks:
     }
     print(f"k={k}：未归一化准确率={acc_original:.4f}, 归一化准确率={acc_norm:.4f}, 变化={acc_norm - acc_original:.4f}")
 
-# ===================== 模块6：生成混淆矩阵（k=5，欧氏距离） =====================
+# ===================== 模块6：生成混淆矩阵（k=13，欧氏距离） =====================
 print("\n===== 生成混淆矩阵 =====")
-# 1. 训练最优模型（k=5，欧氏距离）
-best_knn = KNeighborsClassifier(n_neighbors=5, metric='euclidean')
+# 1. 训练最优模型（k=13，欧氏距离）
+best_knn = KNeighborsClassifier(n_neighbors=13, metric='euclidean')
 best_knn.fit(X_train, y_train)
 y_pred_best = best_knn.predict(X_test)
 
@@ -200,7 +204,7 @@ sns.heatmap(
 )
 plt.xlabel("Predicted Class")
 plt.ylabel("True Class")
-plt.title("Confusion Matrix (k=5, Euclidean Distance)")
+plt.title("Confusion Matrix (k=13, Euclidean Distance)")
 plt.tight_layout()
 plt.savefig("confusion_matrix.pdf", dpi=300, bbox_inches='tight')
 plt.close()
